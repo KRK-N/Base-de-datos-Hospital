@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Agendar cita{% endblock %}
+{% block titulo %}Agendar cita{% endblock %}
+{% block barra_extra %}
+<p class="barra__reglas">Citas de 1 hora, de lunes a viernes sin días festivos, con 48 horas a 3 meses de anticipación.</p>
+{% endblock %}
+
+{% block contenido %}
+<main class="contenido">
+  <section class="formulario" aria-labelledby="titulo-form">
+    <h2 id="titulo-form" class="visualmente-oculto">Datos de la cita</h2>
+
+    <div id="resultado" class="resultado" aria-live="polite"></div>
+
+    <form id="form-cita" novalidate>
+      <fieldset class="paso">
+        <legend><span class="paso__num">1</span> Paciente</legend>
+        {% if usuario.rol == 'Paciente' %}
+          <p class="fijo">La cita se agenda a tu nombre: <strong>{{ usuario.nombre }}</strong></p>
+          <input type="hidden" id="paciente" name="id_paciente" value="{{ usuario.id_paciente }}">
+        {% else %}
+          <label for="paciente">Nombre del paciente</label>
+          <select id="paciente" name="id_paciente" required>
+            <option value="">Selecciona un paciente</option>
+          </select>
+        {% endif %}
+      </fieldset>
+
+      <fieldset class="paso">
+        <legend><span class="paso__num">2</span> Especialidad y doctor</legend>
+        <label for="especialidad">Especialidad</label>
+        <select id="especialidad" required>
+          <option value="">Selecciona una especialidad</option>
+        </select>
+        <label for="doctor">Doctor</label>
+        <select id="doctor" name="cedula_profesional" required disabled>
+          <option value="">Primero elige la especialidad</option>
+        </select>
+      </fieldset>
+
+      <fieldset class="paso">
+        <legend><span class="paso__num">3</span> Fecha y hora</legend>
+        <div class="fila">
+          <div>
+            <label for="fecha">Fecha</label>
+            <input type="date" id="fecha" name="fecha" required>
+          </div>
+          <div>
+            <label for="hora">Hora de inicio</label>
+            <select id="hora" name="hora" required></select>
+          </div>
+        </div>
+        <p class="ayuda">Puedes escribir cualquier fecha y hora: el sistema revisa las reglas al agendar y te dice cuál no se cumple.</p>
+      </fieldset>
+
+      <button type="submit" class="boton" id="btn-agendar">Agendar cita</button>
+    </form>
+  </section>
+
+  <aside class="contexto" aria-label="Información del doctor y del paciente">
+    <section class="panel" id="panel-doctor">
+      <h2>Doctor</h2>
+      <p class="vacio">Elige una especialidad y un doctor para ver su jornada.</p>
+    </section>
+
+    <section class="panel" id="panel-horarios">
+      <h2>Horarios libres</h2>
+      <p class="vacio">Elige doctor y fecha para ver las horas disponibles.</p>
+    </section>
+
+    <section class="panel" id="panel-agenda">
+      <h2>Agenda del doctor</h2>
+      <p class="vacio">Sin doctor seleccionado.</p>
+    </section>
+
+    {% if usuario.rol == 'Paciente' %}
+    <section class="panel" id="panel-mis-citas">
+      <h2>Mis citas</h2>
+      <p class="vacio">Cargando…</p>
+    </section>
+    {% else %}
+    <section class="panel" id="panel-pendientes">
+      <h2>Citas pendientes del paciente</h2>
+      <p class="vacio">Sin paciente seleccionado.</p>
+    </section>
+    {% endif %}
+  </aside>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

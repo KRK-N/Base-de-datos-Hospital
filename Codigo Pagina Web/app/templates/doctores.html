@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Doctores{% endblock %}
+{% block titulo %}Alta y baja de doctores{% endblock %}
+
+{% block contenido %}
+<main class="contenido--ancha">
+  <div id="aviso" class="resultado" aria-live="polite"></div>
+
+  <section class="panel">
+    <h2>Doctores</h2>
+    <p class="ayuda">La baja no borra al usuario ni su historial: el doctor queda inactivo. No se permite si tiene citas asignadas pendientes.</p>
+    <div id="doctores"><p class="vacio">Cargando…</p></div>
+  </section>
+
+  <section class="panel">
+    <h2>Dar de alta un doctor</h2>
+    <form id="form-alta" novalidate>
+      <div class="rejilla">
+        <div><label for="a-nombre">Nombre(s) *</label><input type="text" id="a-nombre" name="nombre" maxlength="100"></div>
+        <div><label for="a-ap">Apellido paterno *</label><input type="text" id="a-ap" name="apellido_paterno" maxlength="60"></div>
+        <div><label for="a-am">Apellido materno</label><input type="text" id="a-am" name="apellido_materno" maxlength="60"></div>
+        <div><label for="a-curp">CURP *</label><input type="text" id="a-curp" name="curp" maxlength="18" style="text-transform:uppercase"></div>
+        <div><label for="a-fnac">Fecha de nacimiento *</label><input type="date" id="a-fnac" name="fecha_nacimiento"></div>
+        <div><label for="a-sexo">Sexo</label><select id="a-sexo" name="sexo"><option value="">—</option><option>Femenino</option><option>Masculino</option><option>Otro</option></select></div>
+        <div><label for="a-correo">Correo *</label><input type="text" id="a-correo" name="correo" maxlength="150"></div>
+        <div><label for="a-tel">Teléfono</label><input type="text" id="a-tel" name="telefono" maxlength="20"></div>
+        <div><label for="a-cedula">Cédula profesional *</label><input type="text" id="a-cedula" name="cedula_profesional" maxlength="30"></div>
+        <div><label for="a-esp">Especialidad *</label><select id="a-esp" name="id_especialidad"></select></div>
+        <div><label for="a-cons">Consultorio *</label><select id="a-cons" name="id_consultorio"></select></div>
+        <div class="fila">
+          <div><label for="a-hi">Inicio jornada *</label><select id="a-hi" name="hora_inicio"></select></div>
+          <div><label for="a-hf">Fin jornada *</label><select id="a-hf" name="hora_fin"></select></div>
+        </div>
+        <div><label for="a-usuario">Usuario *</label><input type="text" id="a-usuario" name="nombre_usuario" maxlength="50" autocomplete="off"></div>
+        <div><label for="a-pass">Contraseña * (mínimo 8)</label><input type="password" id="a-pass" name="contrasena" autocomplete="new-password"></div>
+      </div>
+      <button type="submit" class="boton" style="margin-top:16px">Dar de alta</button>
+    </form>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/doctores.js') }}"></script>
+{% endblock %}

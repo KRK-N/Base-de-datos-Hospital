@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Iniciar sesión{% endblock %}
+{% block titulo %}Iniciar sesión{% endblock %}
+
+{% block contenido %}
+<main class="contenido contenido--login">
+  <section class="panel panel--login">
+    <h2>Entra con tu usuario</h2>
+    <form id="form-login" novalidate>
+      <label for="usuario">Usuario</label>
+      <input type="text" id="usuario" name="usuario" autocomplete="username" required autofocus>
+      <label for="contrasena">Contraseña</label>
+      <input type="password" id="contrasena" name="contrasena" autocomplete="current-password" required>
+      <div id="login-error" class="dialogo__error" role="alert"></div>
+      <button type="submit" class="boton" id="btn-entrar">Entrar</button>
+    </form>
+  </section>
+
+  {% if mostrar_demo %}
+  <section class="panel" aria-labelledby="titulo-demo">
+    <h2 id="titulo-demo">Usuarios de prueba</h2>
+    <p class="ayuda">Elige uno para llenar el formulario. Todos usan la contraseña <strong>{{ contrasena_demo }}</strong>.</p>
+    <div id="accesos" class="accesos"><p class="vacio">Cargando…</p></div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>window.CONTRASENA_DEMO = {{ contrasena_demo | tojson if mostrar_demo else 'null' }};</script>
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+{% endblock %}

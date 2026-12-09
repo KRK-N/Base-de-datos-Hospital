@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Tickets{% endblock %}
+{% block titulo %}Tickets{% endblock %}
+
+{% block contenido %}
+<main class="contenido--ancha">
+  <section class="panel">
+    <h2>Total a pagar de servicios y medicamentos</h2>
+    <p class="ayuda">El ticket lo emite la recepcionista o el administrador. Suma los servicios y los medicamentos de la venta (función fn_TotalVenta).</p>
+    <div id="ventas"><p class="vacio">Cargando…</p></div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tickets.js') }}"></script>
+{% endblock %}

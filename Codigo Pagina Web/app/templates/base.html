@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo_pagina %}{% endblock %} — Sistema Gestor de Citas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header class="barra">
+    <div class="barra__marca">
+      <span class="barra__cruz" aria-hidden="true"></span>
+      <div>
+        <p class="barra__sistema">Sistema Gestor de Citas, Farmacia y Servicios Hospitalarios</p>
+        <h1 class="barra__titulo">{% block titulo %}{% endblock %}</h1>
+      </div>
+    </div>
+    <div class="barra__lado">
+      {% block barra_extra %}{% endblock %}
+      {% if usuario %}
+      <div class="sesion">
+        <div class="sesion__quien">
+          <span class="sesion__nombre">{{ usuario.nombre }}</span>
+          <span class="sesion__rol">{{ usuario.rol }}</span>
+        </div>
+        <a class="sesion__salir" href="{{ url_for('logout') }}">Cerrar sesión</a>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if usuario and usuario.rol in ['Recepcionista', 'Administrador', 'Doctor'] %}
+  <nav class="menu" aria-label="Secciones">
+    {% if usuario.rol == 'Recepcionista' %}<a href="{{ url_for('inicio') }}" {% if request.path == '/' %}aria-current="page"{% endif %}>Agendar cita</a>{% endif %}
+    {% if usuario.rol in ['Recepcionista', 'Administrador'] %}
+      <a href="{{ url_for('pagina_doctores') }}" {% if request.path == '/doctores' %}aria-current="page"{% endif %}>Alta y baja de doctores</a>
+      <a href="{{ url_for('pagina_tickets') }}" {% if request.path == '/tickets' or (request.path == '/' and usuario.rol == 'Administrador') %}aria-current="page"{% endif %}>Tickets</a>
+    {% endif %}
+    {% if usuario.rol == 'Doctor' %}
+      <a href="{{ url_for('inicio') }}" {% if request.path == '/' %}aria-current="page"{% endif %}>Mi agenda</a>
+      <a href="{{ url_for('pagina_recetas') }}" {% if request.path == '/recetas' %}aria-current="page"{% endif %}>Mis recetas</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  {% block contenido %}{% endblock %}
+
+  <dialog id="dlg-cancelar" class="dialogo" aria-labelledby="dlg-titulo">
+    <form method="dialog" id="form-cancelar">
+      <h2 id="dlg-titulo">Cancelar cita</h2>
+      <p class="dialogo__cita" id="dlg-cita"></p>
+      <p class="dialogo__politica" id="dlg-politica"></p>
+      <label for="dlg-motivo">Motivo (opcional)</label>
+      <textarea id="dlg-motivo" maxlength="250" rows="3"></textarea>
+      <div id="dlg-error" class="dialogo__error" role="alert"></div>
+      <div class="dialogo__botones">
+        <button type="button" class="boton boton--secundario" id="dlg-volver">Volver</button>
+        <button type="submit" class="boton boton--peligro" id="dlg-confirmar">Cancelar cita</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Diálogo general: receta, ticket y pago (lo llena dialogo() de comun.js) -->
+  <dialog id="dlg-general" class="dialogo dialogo--ancho" aria-labelledby="dg-titulo">
+    <form method="dialog" id="form-general">
+      <h2 id="dg-titulo"></h2>
+      <div id="dg-cuerpo" class="dialogo__cuerpo"></div>
+      <div id="dg-error" class="dialogo__error" role="alert"></div>
+      <div class="dialogo__botones" id="dg-botones"></div>
+    </form>
+  </dialog>
+
+  <script>window.SESION = {{ usuario | tojson if usuario else 'null' }};</script>
+  <script src="{{ url_for('static', filename='js/comun.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

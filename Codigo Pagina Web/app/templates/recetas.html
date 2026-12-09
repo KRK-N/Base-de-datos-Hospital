@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Mis recetas{% endblock %}
+{% block titulo %}Recetas emitidas{% endblock %}
+
+{% block contenido %}
+<main class="contenido--ancha">
+  <section class="panel">
+    <h2>Todas mis recetas</h2>
+    <p class="ayuda">Consulta las vistas vw_RecetaMedica y vw_RecetaMedicamentos con tu cédula.</p>
+    <div id="recetas"><p class="vacio">Cargando…</p></div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/recetas.js') }}"></script>
+{% endblock %}

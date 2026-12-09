@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Inicio{% endblock %}
+{% block titulo %}Inicio{% endblock %}
+
+{% block contenido %}
+<main class="contenido contenido--una">
+  <section class="panel">
+    <h2>Tu perfil todavía no tiene pantallas</h2>
+    <p>Entraste como <strong>{{ usuario.rol }}</strong>. En esta versión del sistema se puede agendar citas como paciente o recepcionista, y cancelar citas como paciente o doctor.</p>
+    <p class="vacio">Para probar el sistema, cierra sesión y entra con un usuario de otro perfil.</p>
+  </section>
+</main>
+{% endblock %}

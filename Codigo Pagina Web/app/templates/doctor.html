@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Mi agenda{% endblock %}
+{% block titulo %}Mi agenda{% endblock %}
+
+{% block contenido %}
+<main class="contenido contenido--una">
+  <div id="aviso" class="resultado" aria-live="polite"></div>
+
+  <section class="panel" id="panel-jornada">
+    <h2>Mi jornada</h2>
+    <p class="vacio">Cargando…</p>
+  </section>
+
+  <section class="panel" id="panel-citas">
+    <h2>Próximas citas</h2>
+    <p class="vacio">Cargando…</p>
+  </section>
+
+  <section class="panel" id="panel-solo">
+    <h2>Citas atendidas y pendientes por atender</h2>
+    <p class="ayuda">Consulta la vista vw_AgendaDoctor con tu nombre completo.</p>
+    <div id="solo-tabla"><p class="vacio">Cargando…</p></div>
+  </section>
+
+  <section class="panel" id="panel-bitacora">
+    <h2>Historial de citas de mis pacientes (bitácora)</h2>
+    <label for="bit-paciente">Paciente</label>
+    <select id="bit-paciente"><option value="">Selecciona un paciente</option></select>
+    <div id="bit-tabla" style="margin-top:12px"></div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/doctor.js') }}"></script>
+{% endblock %}
