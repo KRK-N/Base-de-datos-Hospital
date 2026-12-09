@@ -1,0 +1,202 @@
+Tercera entrega — Sistema Gestor de Citas, Farmacia y Servicios Hospitalarios
+
+Equipo EQ1 · 3CV3 · Bases de Datos
+
+Este paquete parte del de la segunda entrega y le agrega solo lo que pide la tercera.
+
+================================================================================
+CONTENIDO
+================================================================================
+
+- Codigo SQL/
+  HospitalDB_completo.sql: toda la base en un solo archivo (tablas, bitácoras, 4 funciones, 6 vistas, 4 procedimientos y 3 triggers).
+  Datos.sql: los inserts de prueba. Aquí también va el Respaldo.bak que generas en el paso 1.
+
+- Codigo Pagina Web/app/
+  La aplicación web (Flask) de la segunda entrega más las pantallas nuevas.
+
+- Capturas de Pantalla/
+  Aquí van las capturas de médico, paciente y recepcionista (o un video corto). GUIA_CAPTURAS.md dice cuáles tomar.
+
+- Documentacion/
+  El documento de la segunda entrega, los diagramas y el modelo, como base para el reporte en PDF de las entregas 1, 2 y 3.
+
+================================================================================
+QUÉ SE AGREGÓ EN LA TERCERA ENTREGA
+================================================================================
+
+1. Cancelar cita: <24 h 0 %, <48 h 50 %, >48 h 100 %; cancelación del doctor 100 %
+   - Objeto de la base: fn_PorcentajeDevolucion (segunda entrega) + trg_Cita_Update guarda la política y el monto en la bitácora
+   - Dónde se ve en la página: Paciente: Mis citas > Cancelar · Doctor: Mi agenda > Cancelar
+
+2. Falta de pago después de 8 horas cambia el estatus
+   - Objeto de la base: sp_ActualizarEstatusCitas (pasa a Cancelada falta de pago)
+   - Dónde se ve en la página: Se ejecuta solo: la app lo llama como máximo una vez por minuto
+
+3. Pagar cita (pendiente por pagar -> pendiente por atender)
+   - Objeto de la base: sp_PagarCita
+   - Dónde se ve en la página: Paciente: Mis citas > Pagar
+
+4. Pendiente por atender -> no acudió cuando ya pasó el día
+   - Objeto de la base: sp_ActualizarEstatusCitas
+   - Dónde se ve en la página: Se ejecuta solo
+
+5. Alta y baja de doctor (la baja revisa que no tenga citas asignadas y no borra al usuario ni su historial)
+   - Objeto de la base: Alta: sp_AltaDoctor. Baja: DELETE sobre Doctor, que el trigger trg_Doctor_Delete (INSTEAD OF DELETE) cambia por una baja lógica
+   - Dónde se ve en la página: Recepcionista o Administrador: Alta y baja de doctores
+
+6. Mostrar solo citas del médico (nombre completo; atendidas y pendientes por atender)
+   - Objeto de la base: Vista vw_AgendaDoctor filtrada por doctor y estatus
+   - Dónde se ve en la página: Doctor: Mi agenda > Citas atendidas y pendientes por atender
+
+7. Generar receta (por folio, solo el día de la cita, medicamentos dinámicos, la cita pasa a Atendida)
+   - Objeto de la base: sp_GenerarReceta + un INSERT en DetalleReceta por medicamento (misma transacción); vistas vw_RecetaMedica y vw_RecetaMedicamentos
+   - Dónde se ve en la página: Doctor: Mi agenda > Generar receta
+
+8. Ticket (lo emite la recepcionista o el administrador; suma servicios y medicamentos)
+   - Objeto de la base: Función fn_TotalVenta (consulta de servicios y medicamentos de la venta)
+   - Dónde se ve en la página: Recepcionista o Administrador: Tickets > Emitir ticket
+
+9. Recetas emitidas por el médico (nombre o cédula)
+   - Objeto de la base: Vistas vw_RecetaMedica y vw_RecetaMedicamentos filtradas por nombre o cédula
+   - Dónde se ve en la página: Doctor: Mis recetas
+
+10. Historial de citas de sus pacientes (bitácora)
+    - Objeto de la base: Vista vw_BitacoraCitasPaciente filtrada por id o nombre
+    - Dónde se ve en la página: Doctor: Mi agenda > Historial de citas de mis pacientes
+
+11. Historial de citas del paciente (id o nombre)
+    - Objeto de la base: Vista vw_HistorialCitasPaciente filtrada por id o nombre
+    - Dónde se ve en la página: SSMS
+
+12. Triggers INSERT, UPDATE y DELETE
+    - Objeto de la base: trg_Cita_Insert, trg_Cita_Update, trg_Doctor_Delete
+    - Dónde se ve en la página: Llenan la bitácora en cada movimiento de una cita
+
+13. Bitácora
+    - Objeto de la base: BitacoraEstatusCita y BitacoraHistorialCita (DENY UPDATE, DELETE para que no se modifiquen)
+    - Dónde se ve en la página: Doctor: historial de sus pacientes
+
+En total: 6 vistas, 4 funciones, 4 procedimientos almacenados (sp_PagarCita, sp_ActualizarEstatusCitas, sp_GenerarReceta, sp_AltaDoctor) y 3 triggers. Los procedimientos usan transacción con TRY...CATCH y THROW con un código 5xxxx. La página muestra el mensaje y el código.
+
+================================================================================
+1. CREAR LA BASE Y EL RESPALDO.BAK
+================================================================================
+
+1. En SSMS, si ya existe HospitalDB, elimínala: clic derecho > Eliminar > marca Cerrar conexiones existentes.
+2. Ejecuta con F5 HospitalDB_completo.sql y después Datos.sql.
+3. Genera el respaldo: clic derecho en HospitalDB > Tareas > Copia de seguridad... > Completa > Destino Disco > quita la ruta > Agregar... > C:\Respaldos\Respaldo.bak > Aceptar. Copia Respaldo.bak a Codigo SQL/.
+
+NOTA: Corre Datos.sql el mismo día en que tomes las capturas. Las citas de prueba se calculan con la fecha del día en que lo ejecutas: la de la receta es hoy a las 08:00. Si tomas las capturas otro día, borra la base y vuelve a correr HospitalDB_completo.sql y Datos.sql.
+
+Si algún archivo marca error, copia el mensaje completo y el número de línea.
+
+================================================================================
+2. CORRER LA APLICACIÓN
+================================================================================
+
+Igual que en la segunda entrega:
+
+cd "Codigo Pagina Web/app"
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+
+Abre http://127.0.0.1:5000. Si no conecta, revisa DB_SERVER, DB_USER y DB_PASSWORD en config.py.
+
+Todos los usuarios tienen la contraseña Hospital2026!
+
+Usuarios de prueba:
+- pac.ana.vazquez65     -> Paciente (Ana Vázquez Sánchez)
+- pac.maria.ruiz63      -> Paciente (María Ruiz Morales)
+- pac.emilio.juarez68   -> Paciente (Emilio Juárez Castro)
+- pac.roberto.jimenez62 -> Paciente (Roberto Jiménez Ortiz)
+- dr.gabriela.gomez22   -> Doctora (Gabriela Gómez Juárez, Cardiología, 08:00 a 14:00)
+- dr.ricardo.vargas27   -> Doctor (Ricardo Vargas, Dermatología, 14:00 a 20:00)
+- recep.claudia.ortiz2  -> Recepcionista
+- admin.miguel.rivera1  -> Administrador
+
+================================================================================
+3. CITAS DE PRUEBA
+================================================================================
+
+Datos.sql agrega 6 citas. Día B es el primer día hábil a 7 días o más de cuando corres el script.
+
+- CIT-000021 | Paciente: Roberto Jiménez   | Doctor: Gabriela Gómez  | Fecha: día B 10:00  | Estatus: Pagada
+  Para probar: Validaciones de agendar (segunda entrega)
+
+- CIT-000022 | Paciente: Ana Vázquez       | Doctor: Gabriela Gómez  | Fecha: hoy 08:00    | Estatus: Pagada
+  Para probar: Generar receta
+
+- CIT-000023 | Paciente: Carlos Herrera    | Doctor: Gabriela Gómez  | Fecha: ayer 09:00   | Estatus: Pagada
+  Para probar: Pasa sola a No acudio
+
+- CIT-000024 | Paciente: María Ruiz        | Doctor: Ricardo Vargas  | Fecha: día B 15:00  | Estatus: Sin pagar (pedida hace 1 hora)
+  Para probar: Pagar cita; después, cancelación del doctor (100 %)
+
+- CIT-000025 | Paciente: Fernanda Castillo | Doctor: Isabel Martínez | Fecha: día B 09:00  | Estatus: Sin pagar (pedida hace 9 horas)
+  Para probar: Pasa sola a Cancelada falta de pago
+
+- CIT-000026 | Paciente: Emilio Juárez     | Doctor: Isabel Martínez | Fecha: día B 10:00  | Estatus: Pagada
+  Para probar: Cancelación del paciente con más de 48 h (100 %)
+
+NOTA: El guion de validaciones de la segunda entrega sigue igual. La única diferencia es que ahora la inserción correcta da el folio CIT-000027.
+
+================================================================================
+4. PRUEBAS EN SSMS
+================================================================================
+
+Para las capturas de código, puedes ejecutar esto después de Datos.sql:
+
+USE HospitalDB;
+
+-- Falta de pago (CIT-000025) y no acudió (CIT-000023)
+EXEC dbo.sp_ActualizarEstatusCitas;
+SELECT folio_cita, estatus FROM dbo.Cita WHERE folio_cita IN ('CIT-000023', 'CIT-000025');
+
+-- Pagar (de pendiente por pagar a pendiente por atender). 33 = María Ruiz
+EXEC dbo.sp_PagarCita 'CIT-000024', 'Tarjeta', 33;
+
+-- Solo citas del médico (nombre completo; atendidas y pendientes por atender)
+SELECT folio_cita, fecha_hora_inicio, paciente, estatus FROM dbo.vw_AgendaDoctor
+WHERE doctor = 'Gabriela Gómez Juárez' AND estatus IN ('Atendida', 'Pagada pendiente por atender');
+
+-- Recetas emitidas por el médico (nombre o cédula)
+SELECT r.folio_receta, r.fecha_emision, r.nombre_paciente, r.diagnostico, m.nombre_medicamento,
+       m.dosis + ', ' + m.frecuencia AS tratamiento, m.duracion, r.observaciones
+FROM dbo.vw_RecetaMedica r LEFT JOIN dbo.vw_RecetaMedicamentos m ON m.folio_receta = r.folio_receta
+WHERE r.nombre_doctor = 'Gabriela Gómez Juárez' OR r.cedula_profesional = 'Gabriela Gómez Juárez';
+
+-- Historial de citas del paciente (id o nombre)
+SELECT * FROM dbo.vw_HistorialCitasPaciente WHERE id_paciente = 1;
+SELECT * FROM dbo.vw_HistorialCitasPaciente WHERE nombre_paciente = 'Roberto Jiménez Ortiz';
+
+-- Historial de citas de sus pacientes: bitácora (id o nombre)
+SELECT * FROM dbo.vw_BitacoraCitasPaciente WHERE id_paciente = 1;
+
+-- Ticket de la venta 1: total con la función fn_TotalVenta
+SELECT id_venta, ISNULL(nombre_comprador, 'Público en general') AS comprador, dbo.fn_TotalVenta(id_venta) AS total
+FROM dbo.Venta WHERE id_venta = 1;
+
+-- Baja de doctor con citas pendientes: el trigger trg_Doctor_Delete la rechaza (50061)
+DELETE FROM dbo.Doctor WHERE cedula_profesional = '31398696';
+-- Baja correcta: el doctor queda inactivo (activo = 0), no se borra
+-- (usa la cédula de un doctor con 0 citas pendientes en la pantalla Alta y baja de doctores)
+
+-- Movimientos que registraron los triggers
+SELECT * FROM dbo.BitacoraEstatusCita ORDER BY id_bitacora DESC;
+
+--------------------------------------------------------------------------------
+Cancelación con 50 % y 0 %
+--------------------------------------------------------------------------------
+
+Una cita no se puede agendar con menos de 48 horas, así que para probar estos casos se acerca la fecha de una cita pagada. El UPDATE solo cambia la fecha: el trigger registra únicamente los cambios de estatus.
+
+-- CIT-000021 (Roberto, pagada) a 30 horas de ahora: al cancelar como paciente, 50 %
+UPDATE dbo.Cita SET fecha_hora_inicio = DATEADD(hh, DATEDIFF(hh, 0, GETDATE()) + 30, 0)
+WHERE folio_cita = 'CIT-000021';
+
+Después entra como pac.roberto.jimenez62 y cancela CIT-000021. Para el 0 %, haz lo mismo con + 10 en vez de + 30 sobre otra cita pagada (por ejemplo, la CIT-000027 que creas en el guion de validaciones, después de pagarla como Roberto Reyes, pac.roberto.reyes64).
+
+Hazlo después del guion de validaciones de la segunda entrega, porque ese guion usa CIT-000021.
